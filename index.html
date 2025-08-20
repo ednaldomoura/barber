@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Agendamento | Barbearia MAIQUE</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-blue-100 flex flex-col items-center justify-center min-h-screen p-4" style="background-image: url('./273475369_477031857350871_1505128109097157364_n.jpg'); background-size: cover; background-position: center;">
+
+    <header class="w-full max-w-xl bg-white bg-opacity-90 rounded-lg shadow-xl p-4 mb-6 flex flex-col items-center">
+        <img src="./273475369_477031857350871_1505128109097157364_n.jpg" alt="Logo Barbearia XYZ" class="w-20 h-20 rounded-full border-2 border-gray-300 shadow-md">
+        <h1 class="text-4xl font-extrabold text-gray-800 text-center mt-4">Barbearia MAIQUE</h1>
+        <a href="agendados.html" class="mt-4 text-indigo-600 hover:text-indigo-800 font-semibold">Ver Meus Agendamentos →</a>
+    </header>
+
+    <div class="bg-white bg-opacity-90 rounded-lg shadow-xl p-8 max-w-xl w-full">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center" id="form-title">Agende seu Horário</h2>
+        <form id="appointmentForm" class="space-y-6">
+            <input type="hidden" id="appointmentId" name="appointmentId" value="">
+
+            <div>
+                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Seu Nome Completo</label>
+                <input type="text" id="name" name="name" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Telefone (WhatsApp)</label>
+                <input type="tel" id="phone" name="phone" placeholder="(XX) XXXXX-XXXX" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="service" class="block text-sm font-medium text-gray-700 mb-1">Serviço Desejado</label>
+                <select id="service" name="service" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    <option value="">Selecione um serviço</option>
+                    <option value="Corte Masculino">Corte Masculino</option>
+                    <option value="Corte Feminino">Corte Feminino</option>
+                    <option value="Barba">Barba</option>
+                    <option value="Coloração">Coloração</option>
+                    <option value="Luzes">Luzes</option>
+                    <option value="Hidratação">Hidratação</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="date" class="block text-sm font-medium text-gray-700 mb-1">Data</label>
+                <input type="date" id="date" name="date" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="time" class="block text-sm font-medium text-gray-700 mb-1">Hora</label>
+                <select id="time" name="time" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    <option value="">Selecione um horário</option>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="11:00">11:00</option>
+                    <option value="14:00">14:00</option>
+                    <option value="15:00">15:00</option>
+                    <option value="16:00">16:00</option>
+                    <option value="17:00">17:00</option>
+                    <option value="18:00">18:00</option>
+                </select>
+            </div>
+
+            <button type="submit" id="submitButton" class="w-full py-3 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Agendar Agora</button>
+            <a href="agendados.html" id="cancelEditButton" class="w-full text-center block py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 mt-2 hidden">Cancelar Edição</a>
+        </form>
+    </div>
+
+    <script>
+        const appointmentForm = document.getElementById('appointmentForm');
+        const appointmentIdInput = document.getElementById('appointmentId');
+        const nameInput = document.getElementById('name');
+        const phoneInput = document.getElementById('phone');
+        const serviceSelect = document.getElementById('service');
+        const dateInput = document.getElementById('date');
+        const timeSelect = document.getElementById('time');
+        const submitButton = document.getElementById('submitButton');
+        const cancelEditButton = document.getElementById('cancelEditButton');
+        const formTitle = document.getElementById('form-title');
+
+        function generateUniqueId() {
+            return '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const idToEdit = params.get('edit');
+
+            if (idToEdit) {
+                const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                const appointmentToEdit = appointments.find(appt => appt.id === idToEdit);
+
+                if (appointmentToEdit) {
+                    formTitle.textContent = 'Editar Agendamento';
+                    nameInput.value = appointmentToEdit.name;
+                    phoneInput.value = appointmentToEdit.phone;
+                    serviceSelect.value = appointmentToEdit.service;
+                    dateInput.value = appointmentToEdit.date;
+                    timeSelect.value = appointmentToEdit.time;
+                    appointmentIdInput.value = appointmentToEdit.id;
+
+                    submitButton.textContent = 'Atualizar Agendamento';
+                    submitButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+                    submitButton.classList.add('bg-green-600', 'hover:bg-green-700');
+                    cancelEditButton.classList.remove('hidden');
+                }
+            }
+        });
+
+        appointmentForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            const currentAppointmentId = appointmentIdInput.value;
+            const isEditMode = !!currentAppointmentId;
+
+            const appointmentData = {
+                id: currentAppointmentId || generateUniqueId(),
+                name: nameInput.value,
+                phone: phoneInput.value,
+                service: serviceSelect.value,
+                date: dateInput.value,
+                time: timeSelect.value
+            };
+
+            let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+
+            const isTimeSlotTaken = appointments.some(appt =>
+                appt.date === appointmentData.date &&
+                appt.time === appointmentData.time &&
+                appt.id !== appointmentData.id
+            );
+
+            if (isTimeSlotTaken) {
+                alert('Desculpe, este horário já está agendado. Por favor, escolha outra data ou hora.');
+                return;
+            }
+
+            if (isEditMode) {
+                const index = appointments.findIndex(appt => appt.id === currentAppointmentId);
+                if (index > -1) {
+                    appointments[index] = appointmentData;
+                }
+            } else {
+                appointments.push(appointmentData);
+            }
+
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+            alert(`Agendamento ${isEditMode ? 'atualizado' : 'realizado'} com sucesso!`);
+            window.location.href = 'agendados.html';
+        });
+    </script>
+</body>
+</html>

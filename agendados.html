@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Agendamentos | Barbearia XYZ</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center min-h-screen p-4" style="background-image: url('https://images.unsplash.com/photo-1622288093152-a54b3a9c7c64?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&h=1080&ixid=MnwxfDB8MXxycGhvdG98fHx8fGVufDB8fHx8&ixlib=rb-1.2.1&q=80&w=1920'); background-size: cover; background-position: center;"   >
+ <header class="w-full max-w-4xl bg-white bg-opacity-90 rounded-lg shadow-xl p-4 mb-6 flex flex-col items-center">
+        <img src="./273475369_477031857350871_1505128109097157364_n.jpg" alt="Logo Barbearia XYZ" class="w-20 h-20 rounded-full border-2 border-gray-300 shadow-md">
+        <h1 class="text-4xl font-extrabold text-gray-800 text-center mt-4">Barbearia MAIQUE</h1>
+        <a href="index.html" class="mt-4 text-indigo-600 hover:text-indigo-800 font-semibold">← Fazer Novo Agendamento</a>
+    </header>
+
+    <div class="bg-white bg-opacity-90 rounded-lg shadow-xl p-8 max-w-4xl w-full">
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Histórico de Agendamentos</h2>
+        <button id="clearHistoryButton" class="w-full py-2 px-4 mb-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Zerar Histórico</button>
+        <div id="scheduledAppointments" class="space-y-4 max-h-96 overflow-y-auto no-scrollbar">
+            <p class="text-center text-gray-500" id="noAppointmentsMessage">Nenhum agendamento encontrado.</p>
+        </div>
+    </div>
+
+    <script>
+        const scheduledAppointmentsDiv = document.getElementById('scheduledAppointments');
+        const noAppointmentsMessage = document.getElementById('noAppointmentsMessage');
+        const clearHistoryButton = document.getElementById('clearHistoryButton');
+
+        function loadAppointments() {
+            const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+            scheduledAppointmentsDiv.innerHTML = '';
+
+            if (appointments.length === 0) {
+                noAppointmentsMessage.style.display = 'block';
+                clearHistoryButton.classList.add('hidden'); // Esconde o botão se não houver histórico
+            } else {
+                noAppointmentsMessage.style.display = 'none';
+                clearHistoryButton.classList.remove('hidden');
+                appointments.sort((a, b) => new Date(`${b.date}T${b.time}:00`) - new Date(`${a.date}T${a.time}:00`));
+
+                appointments.forEach(appointment => {
+                    const appointmentCard = `
+                        <div class="bg-gray-50 p-4 rounded-md shadow-sm border border-gray-200">
+                            <p class="text-lg font-semibold text-gray-800">${appointment.service}</p>
+                            <p class="text-gray-600">Cliente: ${appointment.name}</p>
+                            <p class="text-gray-600">Data: ${new Date(appointment.date + 'T00:00:00').toLocaleDateString('pt-BR')}</p>
+                            <p class="text-gray-600">Hora: ${appointment.time}</p>
+                            <div class="mt-4 flex space-x-2">
+                                <button data-id="${appointment.id}" class="edit-btn py-1 px-3 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-sm">Editar</button>
+                                <button data-id="${appointment.id}" class="delete-btn py-1 px-3 bg-red-500 text-white rounded-md hover:bg-red-600 text-sm">Excluir</button>
+                            </div>
+                        </div>
+                    `;
+                    scheduledAppointmentsDiv.innerHTML += appointmentCard;
+                });
+
+                document.querySelectorAll('.edit-btn').forEach(button => button.addEventListener('click', handleEdit));
+                document.querySelectorAll('.delete-btn').forEach(button => button.addEventListener('click', handleDelete));
+            }
+        }
+
+        // MODIFICADO: Função de editar agora redireciona para a página de formulário
+        function handleEdit(event) {
+            const idToEdit = event.target.dataset.id;
+            window.location.href = `index.html?edit=${idToEdit}`;
+        }
+
+        function handleDelete(event) {
+            const idToDelete = event.target.dataset.id;
+            if (confirm('Tem certeza que deseja excluir este agendamento?')) {
+                let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+                appointments = appointments.filter(appt => appt.id !== idToDelete);
+                localStorage.setItem('appointments', JSON.stringify(appointments));
+                loadAppointments(); // Apenas recarrega a lista
+            }
+        }
+
+        clearHistoryButton.addEventListener('click', () => {
+            if (confirm('ATENÇÃO: Isso apagará TODOS os agendamentos! Tem certeza?')) {
+                localStorage.removeItem('appointments');
+                loadAppointments();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadAppointments);
+    </script>
+</body>
+</html>
